@@ -1763,7 +1763,7 @@ void PlayerInfo::Land(UI &ui)
 	if(planet == travelDestination)
 		travelDestination = nullptr;
 
-	// Remove any ships that have been destroyed or captured.
+	// In this mod, instead of erasing destroyed ships, revive them on landing, but charge you 10% of their full cost including outfits.
 	map<string, int> lostCargo;
 	vector<shared_ptr<Ship>>::iterator it = ships.begin();
 	while(it != ships.end())
@@ -1780,7 +1780,9 @@ void PlayerInfo::Land(UI &ui)
 			Depreciation().Buy(**it, date.DaysSinceEpoch(), &depreciation);
 
 			ForgetGiftedShip(*it->get());
-			it = ships.erase(it);
+			(*it)->Restore();
+			accounts.AddCredits(-0.10*((*it)->Cost()));
+			++it;
 		}
 		else
 			++it;
